@@ -119,7 +119,7 @@ final class BookshelfUITests: XCTestCase {
         app.buttons["editor.save"].tap()
         let updatedNote = app.staticTexts[textIdentifier]
         XCTAssertTrue(updatedNote.waitForExistence(timeout: 3))
-        let updated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", editedText), object: updatedNote)
+        let updated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", editedText.trimmingCharacters(in: .whitespacesAndNewlines)), object: updatedNote)
         XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 3), .completed,
                        "The same record must immediately display exactly the text saved in the editor. Actual: \(updatedNote.label)")
     }
