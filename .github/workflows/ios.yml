@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
         run: |
           xcodebuild build-for-testing -project Bookshelf.xcodeproj -scheme Bookshelf \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/simulator \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
             > build/compile.log 2>&1 || { python3 scripts/build-errors.py build/compile.log; exit 1; }
       - name: Prepare iPhone 15 Pro Max simulator
         run: bash scripts/simulator.sh
