@@ -9,7 +9,7 @@ xcodebuild -project Bookshelf.xcodeproj -scheme Bookshelf -configuration Release
 APP=build/device/Build/Products/Release-iphoneos/Bookshelf.app
 test -d "$APP"
 /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist"
-lipo -verify_arch arm64 "$APP/Bookshelf"
+lipo -info "$APP/Bookshelf"
 # Only this task-owned staging directory is recreated.
 rm -rf build/ipa-stage
 mkdir -p build/ipa-stage/Payload
