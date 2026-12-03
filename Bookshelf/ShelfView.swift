@@ -56,7 +56,8 @@ struct ShelfView: View {
                             Text(works.isEmpty ? "放上第一本书，或一部喜欢的影片，\n为每一次触动留个位置。" : "试试其他名称或分类。")
                         } actions: {
                             if works.isEmpty {
-                                Button("添加第一部作品") { adding = true }.buttonStyle(.borderedProminent)
+                                Button("添加第一部作品") { adding = true }
+                                    .buttonStyle(.borderedProminent).foregroundStyle(.white)
                             }
                         }.padding(.top, 55)
                     } else {

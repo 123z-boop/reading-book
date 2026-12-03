@@ -27,7 +27,8 @@ struct NotesView: View {
                 }.padding(.top, 6)
                 Button { adding = true } label: {
                     Label("留下一条灵感", systemImage: "square.and.pencil")
-                        .font(.subheadline.weight(.medium)).frame(maxWidth: .infinity).padding(.vertical, 14)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity).padding(.vertical, 14)
                 }.buttonStyle(.borderedProminent).accessibilityIdentifier("note.add")
                 if notes.isEmpty {
                     ContentUnavailableView("记住此刻的触动", systemImage: "text.book.closed",
@@ -48,7 +49,7 @@ struct NotesView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             HStack {
-                                Text(note.createdAt.formatted(date: .abbreviated, time: .shortened))
+                                Text(note.createdAt.formatted(.dateTime.locale(Locale(identifier: "zh_CN")).year().month().day().hour().minute()))
                                     .font(.caption2).foregroundStyle(ShelfStyle.secondary)
                                 Spacer()
                                 Menu {
