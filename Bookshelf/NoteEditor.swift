@@ -14,6 +14,7 @@ struct NoteEditor: View {
     @State private var busy = false
     @State private var discard = false
     @State private var error: String?
+    @State private var viewer: ImageSelection?
     init(work: WorkItem, note: ReadingNote? = nil) {
         self.work = work; self.note = note
         _text = State(initialValue: note?.text ?? "")
@@ -27,8 +28,11 @@ struct NoteEditor: View {
                     Text(work.title).font(.subheadline).foregroundStyle(ShelfStyle.secondary)
                     ForEach(Array(images.enumerated()), id: \.offset) { index, name in
                         VStack(spacing: 10) {
-                            LocalImage(name: name).frame(maxWidth: .infinity).frame(minHeight: 80)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            Button { viewer = ImageSelection(names: images, index: index) } label: {
+                                LocalImage(name: name).frame(maxWidth: .infinity).frame(minHeight: 80)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                            }.buttonStyle(.plain).accessibilityLabel("预览第 \(index + 1) 张图片")
+                                .accessibilityIdentifier("editor.image.\(index)")
                             HStack {
                                 Text("图片 \(index + 1)").font(.caption).foregroundStyle(ShelfStyle.secondary)
                                 Spacer()
@@ -85,6 +89,7 @@ struct NoteEditor: View {
                 Button("继续编辑", role: .cancel) {}
             }
             .errorAlert($error)
+            .fullScreenCover(item: $viewer) { ImageViewer(names: $0.names, initialIndex: $0.index) }
             .onChange(of: selection) { _, items in
                 guard !items.isEmpty else { return }
                 busy = true

@@ -3,6 +3,7 @@ import SwiftData
 
 struct NotesView: View {
     let work: WorkItem
+    @Query private var notes: [ReadingNote]
     @Environment(\.modelContext) private var context
     @State private var adding = false
     @State private var editing: ReadingNote?
@@ -10,18 +11,28 @@ struct NotesView: View {
     @State private var confirmDelete = false
     @State private var viewer: ImageSelection?
     @State private var error: String?
-    private var notes: [ReadingNote] { work.notes.sorted { $0.createdAt > $1.createdAt } }
+    init(work: WorkItem) {
+        self.work = work
+        let workID = work.id
+        _notes = Query(filter: #Predicate<ReadingNote> { $0.work?.id == workID },
+                       sort: \ReadingNote.createdAt, order: .reverse)
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(alignment: .center, spacing: 18) {
-                    CoverView(work: work).frame(width: 70)
+                    if let cover = work.coverFile {
+                        Button { viewer = ImageSelection(names: [cover], index: 0) } label: {
+                            CoverView(work: work).frame(width: 70)
+                        }.buttonStyle(.plain).accessibilityLabel("查看作品封面")
+                    } else { CoverView(work: work).frame(width: 70) }
                     VStack(alignment: .leading, spacing: 8) {
                         Text(work.kind.title).font(.caption).foregroundStyle(ShelfStyle.accent)
                         Text(work.title).font(.system(.title2, design: .serif).weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                         if !work.creator.isEmpty { Text(work.creator).font(.subheadline).foregroundStyle(ShelfStyle.secondary) }
                         Text("\(notes.count) 条灵感").font(.caption).foregroundStyle(ShelfStyle.secondary)
+                            .accessibilityIdentifier("notes.count")
                     }
                     Spacer(minLength: 0)
                 }.padding(.top, 6)
@@ -79,10 +90,4 @@ struct NotesView: View {
         } message: { _ in Text("记录中的文字和图片将一并删除。") }
         .errorAlert($error)
     }
-}
-
-struct ImageSelection: Identifiable {
-    let id = UUID()
-    let names: [String]
-    let index: Int
 }

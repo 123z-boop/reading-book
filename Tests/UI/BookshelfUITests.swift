@@ -91,4 +91,70 @@ final class BookshelfUITests: XCTestCase {
         app.alerts.buttons["删除作品与记录"].tap()
         XCTAssertFalse(app.buttons["work.山间来信"].exists)
     }
+    func testSavedNotesRefreshWithoutLeavingBook() {
+        let app = app(demo: true)
+        app.buttons["work.山间来信"].tap()
+        for index in 1...2 {
+            app.buttons["note.add"].tap()
+            let editor = app.textViews["note.text"]
+            XCTAssertTrue(editor.waitForExistence(timeout: 5))
+            editor.tap(); editor.typeText("Immediate thought \(index)")
+            app.buttons["editor.save"].tap()
+            XCTAssertTrue(app.staticTexts["Immediate thought \(index)"].waitForExistence(timeout: 3),
+                          "A saved note must appear in the same book without navigating away.")
+            XCTAssertEqual(app.staticTexts["notes.count"].label, "\(index + 1) 条灵感")
+        }
+        app.buttons["记录操作"].element(boundBy: 0).tap()
+        app.buttons["编辑记录"].tap()
+        let editor = app.textViews["note.text"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.tap(); editor.typeText(" updated")
+        app.buttons["editor.save"].tap()
+        XCTAssertTrue(app.staticTexts["Immediate thought 2 updated"].waitForExistence(timeout: 3))
+    }
+    private func waitForZoom(_ image: XCUIElement, enlarged: Bool) {
+        let predicate = NSPredicate { element, _ in
+            guard let image = element as? XCUIElement, let value = image.value as? String,
+                  let percent = Int(value.replacingOccurrences(of: "%", with: "")) else { return false }
+            return enlarged ? percent > 120 : abs(percent - 100) <= 2
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: image)], timeout: 5), .completed)
+    }
+    func testEditorPhotoPreviewSupportsPinchAndDoubleTap() {
+        let app = app(demo: true)
+        app.buttons["work.山间来信"].tap()
+        app.buttons["记录操作"].tap(); app.buttons["编辑记录"].tap()
+        let draft = app.textViews["note.text"].value as? String
+        app.buttons["editor.image.0"].tap()
+        let image = app.images["viewer.image.0"]
+        XCTAssertTrue(image.waitForExistence(timeout: 10))
+        image.doubleTap(); waitForZoom(image, enlarged: true)
+        image.doubleTap(); waitForZoom(image, enlarged: false)
+        image.pinch(withScale: 2, velocity: 1)
+        waitForZoom(image, enlarged: true)
+        image.swipeLeft(velocity: .slow)
+        waitForZoom(image, enlarged: true)
+        screenshot("04-图片放大")
+        app.buttons["关闭图片"].tap()
+        XCTAssertTrue(app.textViews["note.text"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textViews["note.text"].value as? String, draft)
+    }
+    func testPhotoGallerySwipesAndCoverCanBeEnlarged() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset", "--screenshots", "--gallery-fixture"]
+        app.launch()
+        app.buttons["work.山间来信"].tap()
+        app.buttons["查看第 1 张图片"].tap()
+        XCTAssertTrue(app.images["viewer.image.0"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["viewer.page"].label, "1 / 2")
+        app.swipeLeft()
+        XCTAssertTrue(app.images["viewer.image.1"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["viewer.page"].label, "2 / 2")
+        app.buttons["关闭图片"].tap()
+        app.buttons["查看作品封面"].tap()
+        XCTAssertTrue(app.images["viewer.image.0"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["viewer.page"].label, "1 / 1")
+        app.buttons["关闭图片"].tap()
+        XCTAssertTrue(app.buttons["note.add"].exists)
+    }
 }

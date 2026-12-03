@@ -58,7 +58,7 @@ struct BackupView: View {
                 Text("导出 ZIP 文件可存到“文件”App。恢复时合并记录，同一条记录保留更新时间较新的版本；重复导入不会新增副本。单个备份最多支持 2 GB。")
             }
             Section("关于") {
-                LabeledContent("书架", value: "1.0.0")
+                LabeledContent("书架", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.1")
                 Text("收好一本书、一部影片，和当时的自己。")
                     .font(.subheadline).foregroundStyle(ShelfStyle.secondary)
             }

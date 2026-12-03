@@ -137,4 +137,20 @@ import ZIPFoundation
         XCTAssertEqual(try store.mainContext.fetchCount(FetchDescriptor<WorkItem>()), 0)
         XCTAssertEqual(try store.mainContext.fetchCount(FetchDescriptor<ReadingNote>()), 0)
     }
+    func testPhotoLayoutFitsWholeImageAndPreservesZoom() {
+        let viewer = PhotoZoomScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 600))
+        viewer.display(UIImage(data: image()))
+        viewer.layoutIfNeeded()
+        XCTAssertEqual(viewer.picture.frame.width, 320, accuracy: 0.5)
+        XCTAssertEqual(viewer.picture.frame.height, 512, accuracy: 0.5)
+        XCTAssertEqual(viewer.contentInset.top, 44, accuracy: 0.5)
+        viewer.setZoomScale(2, animated: false)
+        viewer.setNeedsLayout(); viewer.layoutIfNeeded()
+        XCTAssertEqual(viewer.zoomScale, 2, accuracy: 0.01)
+        XCTAssertEqual(viewer.contentSize.width, 640, accuracy: 0.5)
+        XCTAssertEqual(viewer.picture.accessibilityValue, "200%")
+        viewer.setZoomScale(1, animated: false)
+        viewer.layoutIfNeeded()
+        XCTAssertEqual(viewer.contentInset.top, 44, accuracy: 0.5)
+    }
 }

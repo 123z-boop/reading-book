@@ -45,7 +45,8 @@ import SwiftData
                 }
                 let excerptFile = try MediaStore.shared.importImage(excerpt.pngData()!)
                 let note = ReadingNote(text: "有些书读得很慢，却会在某个普通的下午，突然想起其中的一句话。\n\n今天想记住的是：给自己一点留白，让生活有被看见的余地。",
-                                       imageFiles: [excerptFile], work: work, createdAt: Date(timeIntervalSince1970: 1_790_000_000))
+                                       imageFiles: ProcessInfo.processInfo.arguments.contains("--gallery-fixture") ? [excerptFile, cover] : [excerptFile],
+                                       work: work, createdAt: Date(timeIntervalSince1970: 1_790_000_000))
                 context.insert(note)
             }
         }

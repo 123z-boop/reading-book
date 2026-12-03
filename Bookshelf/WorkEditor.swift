@@ -16,6 +16,7 @@ struct WorkEditor: View {
     @State private var busy = false
     @State private var discard = false
     @State private var error: String?
+    @State private var viewer: ImageSelection?
 
     init(work: WorkItem? = nil) {
         self.work = work
@@ -40,7 +41,11 @@ struct WorkEditor: View {
                 Section {
                     HStack {
                         Spacer()
-                        if let cover { LocalImage(name: cover).frame(width: 140, height: 190) }
+                        if let cover {
+                            Button { viewer = ImageSelection(names: [cover], index: 0) } label: {
+                                LocalImage(name: cover).frame(width: 140, height: 190)
+                            }.buttonStyle(.plain).accessibilityLabel("预览作品封面")
+                        }
                         else {
                             VStack(spacing: 12) {
                                 Image(systemName: kind.symbol).font(.largeTitle)
@@ -88,6 +93,7 @@ struct WorkEditor: View {
                 Button("继续编辑", role: .cancel) {}
             }
             .errorAlert($error)
+            .fullScreenCover(item: $viewer) { ImageViewer(names: $0.names, initialIndex: $0.index) }
             .onChange(of: photo) { _, item in
                 guard let item else { return }
                 busy = true
