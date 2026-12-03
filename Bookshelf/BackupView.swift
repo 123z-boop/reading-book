@@ -15,27 +15,7 @@ struct BackupView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Label("你的书架，只属于你", systemImage: "lock.shield")
-                        .font(.headline).foregroundStyle(ShelfStyle.ink)
-                    Text("作品、图片和感想都保存在本机，无需注册。请定期导出备份，并在卸载或更换安装签名前保存一份。")
-                        .font(.subheadline).foregroundStyle(ShelfStyle.secondary)
-                }
-                Section("完整备份") {
-                    Button { exportBackup() } label: { Label("导出全部作品与图片", systemImage: "square.and.arrow.up") }
-                        .accessibilityIdentifier("backup.export")
-                    Button { importing = true } label: { Label("从备份恢复", systemImage: "square.and.arrow.down") }
-                        .accessibilityIdentifier("backup.import")
-                } footer: {
-                    Text("导出 ZIP 文件可存到“文件”App。恢复时合并记录，同一条记录保留更新时间较新的版本；重复导入不会新增副本。单个备份最多支持 2 GB。")
-                }
-                Section("关于") {
-                    LabeledContent("书架", value: "1.0.0")
-                    Text("收好一本书、一部影片，和当时的自己。")
-                        .font(.subheadline).foregroundStyle(ShelfStyle.secondary)
-                }
-            }
+            settingsForm
             .scrollContentBackground(.hidden).background(ShelfStyle.background)
             .navigationTitle("备份与设置").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() }.disabled(busy) } }
@@ -59,6 +39,29 @@ struct BackupView: View {
             } message: { Text(message ?? "") }
             .errorAlert($error)
             .onDisappear { prepared?.discard() }
+        }
+    }
+    private var settingsForm: some View {
+        Form {
+            Section {
+                Label("你的书架，只属于你", systemImage: "lock.shield")
+                    .font(.headline).foregroundStyle(ShelfStyle.ink)
+                Text("作品、图片和感想都保存在本机，无需注册。请定期导出备份，并在卸载或更换安装签名前保存一份。")
+                    .font(.subheadline).foregroundStyle(ShelfStyle.secondary)
+            }
+            Section {
+                Button { exportBackup() } label: { Label("导出全部作品与图片", systemImage: "square.and.arrow.up") }
+                    .accessibilityIdentifier("backup.export")
+                Button { importing = true } label: { Label("从备份恢复", systemImage: "square.and.arrow.down") }
+                    .accessibilityIdentifier("backup.import")
+            } header: { Text("完整备份") } footer: {
+                Text("导出 ZIP 文件可存到“文件”App。恢复时合并记录，同一条记录保留更新时间较新的版本；重复导入不会新增副本。单个备份最多支持 2 GB。")
+            }
+            Section("关于") {
+                LabeledContent("书架", value: "1.0.0")
+                Text("收好一本书、一部影片，和当时的自己。")
+                    .font(.subheadline).foregroundStyle(ShelfStyle.secondary)
+            }
         }
     }
     private func exportBackup() {

@@ -70,7 +70,13 @@ enum BackupService {
         encoder.dateEncodingStrategy = .millisecondsSince1970
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(document).write(to: stage.appendingPathComponent("backup.json"), options: .atomic)
+        var totalBytes: Int64 = 0
         for name in document.mediaNames {
+            let bytes = try media.url(for: name).resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            totalBytes += Int64(bytes)
+            guard totalBytes <= 2 * 1024 * 1024 * 1024 - 50 * 1024 * 1024 else {
+                throw AppError.message("图片总量超过单个备份的 2 GB 限制，暂时无法导出。")
+            }
             try fm.copyItem(at: media.url(for: name), to: stage.appendingPathComponent("media/" + name))
         }
         do { try fm.zipItem(at: stage, to: output, shouldKeepParent: false) }
