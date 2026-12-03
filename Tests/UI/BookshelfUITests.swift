@@ -132,7 +132,7 @@ final class BookshelfUITests: XCTestCase {
         image.doubleTap(); waitForZoom(image, enlarged: false)
         image.pinch(withScale: 2, velocity: 1)
         waitForZoom(image, enlarged: true)
-        image.swipeLeft(velocity: .slow)
+        app.swipeLeft(velocity: .slow)
         waitForZoom(image, enlarged: true)
         screenshot("04-图片放大")
         app.buttons["关闭图片"].tap()
