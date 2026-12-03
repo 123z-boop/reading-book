@@ -1,0 +1,61 @@
+name: Bookshelf
+options:
+  bundleIdPrefix: com.readingbook
+  deploymentTarget:
+    iOS: '18.0'
+  xcodeVersion: '16.4'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    IPHONEOS_DEPLOYMENT_TARGET: '18.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    DEVELOPMENT_TEAM: ''
+    CODE_SIGNING_ALLOWED: NO
+    MARKETING_VERSION: '1.0.0'
+    CURRENT_PROJECT_VERSION: '1'
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.20
+targets:
+  Bookshelf:
+    type: application
+    platform: iOS
+    sources: [Bookshelf]
+    dependencies:
+      - package: ZIPFoundation
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.readingbook.bookshelf
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Bookshelf/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+  BookshelfTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Unit]
+    dependencies:
+      - target: Bookshelf
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  BookshelfUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/UI]
+    dependencies:
+      - target: Bookshelf
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Bookshelf:
+    build:
+      targets:
+        Bookshelf: all
+    test:
+      targets:
+        - BookshelfTests
+        - BookshelfUITests
+      gatherCoverageData: true

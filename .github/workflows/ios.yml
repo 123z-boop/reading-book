@@ -1,0 +1,65 @@
+name: Build Bookshelf IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bookshelf-main
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 16.4
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          xcodebuild -version
+      - name: Generate assets and project
+        run: |
+          node scripts/build-assets.mjs
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies -project Bookshelf.xcodeproj -scheme Bookshelf
+      - name: Prepare iPhone 15 Pro Max simulator
+        run: bash scripts/simulator.sh
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project Bookshelf.xcodeproj -scheme Bookshelf \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath build/simulator -resultBundlePath build/TestResults.xcresult \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
+            > build/test.log 2>&1 || { tail -160 build/test.log; exit 1; }
+      - name: Capture screenshots
+        run: bash scripts/capture-screenshots.sh
+      - name: Build unsigned device IPA
+        run: bash scripts/build-ipa.sh
+      - name: Export test summary
+        if: always()
+        run: |
+          mkdir -p dist
+          if [ -d build/TestResults.xcresult ]; then
+            xcrun xcresulttool get test-results summary --path build/TestResults.xcresult > dist/test-summary.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bookshelf-delivery
+          path: |
+            dist/
+            build/*.log
+          retention-days: 30
+      - name: Publish downloadable build
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/Bookshelf-unsigned.ipa dist/SHA256SUMS.txt dist/ipa-verification.txt \
+            --title "书架 1.0 · Build ${GITHUB_RUN_NUMBER}" \
+            --notes '适用于 iOS 18.0 及以上的未签名 iPhone 安装包，请使用自己的签名工具安装。图文数据保存在本机，请定期导出备份。' \
+            --target "$GITHUB_SHA"
