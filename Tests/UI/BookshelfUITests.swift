@@ -104,7 +104,7 @@ final class BookshelfUITests: XCTestCase {
                           "A saved note must appear in the same book without navigating away.")
             XCTAssertEqual(app.staticTexts["notes.count"].label, "\(index + 1) 条灵感")
         }
-        app.buttons["记录操作"].element(boundBy: 0).tap()
+        app.buttons.matching(NSPredicate(format: "label == %@", "记录操作")).element(boundBy: 0).tap()
         app.buttons["编辑记录"].tap()
         let editor = app.textViews["note.text"]
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
