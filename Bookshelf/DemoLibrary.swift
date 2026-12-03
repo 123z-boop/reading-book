@@ -34,9 +34,25 @@ import SwiftData
                                 createdAt: Date(timeIntervalSince1970: 1_790_000_000 - Double(index * 86400)))
             context.insert(work)
             if index == 0 {
+                let excerpt = UIGraphicsImageRenderer(size: CGSize(width: 650, height: 300)).image { ctx in
+                    UIColor(red: 0.94, green: 0.92, blue: 0.86, alpha: 1).setFill()
+                    ctx.fill(CGRect(x: 0, y: 0, width: 650, height: 300))
+                    ("让生活慢下来，\n才能听见心里的回声。" as NSString).draw(
+                        in: CGRect(x: 55, y: 90, width: 540, height: 160), withAttributes: [
+                            .font: UIFont.systemFont(ofSize: 30, weight: .light),
+                            .foregroundColor: UIColor(red: 0.28, green: 0.31, blue: 0.25, alpha: 1)
+                        ])
+                }
+                let excerptFile = try MediaStore.shared.importImage(excerpt.pngData()!)
                 let note = ReadingNote(text: "有些书读得很慢，却会在某个普通的下午，突然想起其中的一句话。\n\n今天想记住的是：给自己一点留白，让生活有被看见的余地。",
-                                       imageFiles: [cover], work: work, createdAt: Date(timeIntervalSince1970: 1_790_000_000))
+                                       imageFiles: [excerptFile], work: work, createdAt: Date(timeIntervalSince1970: 1_790_000_000))
                 context.insert(note)
+            }
+        }
+        if ProcessInfo.processInfo.arguments.contains("--large-shelf") {
+            for index in 0..<300 {
+                context.insert(WorkItem(title: "书架里的第 \(index + 1) 部作品", kind: WorkKind.allCases[index % 3],
+                                        createdAt: Date(timeIntervalSince1970: 1_600_000_000 - Double(index))))
             }
         }
         try context.save()

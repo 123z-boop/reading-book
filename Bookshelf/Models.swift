@@ -56,7 +56,7 @@ enum AppStoragePaths {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent(isTesting ? "BookshelfUITests" : "Bookshelf", isDirectory: true)
     }
-    static func container(at root: URL = root) throws -> ModelContainer {
+    static func container(at root: URL = AppStoragePaths.root) throws -> ModelContainer {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let schema = Schema([WorkItem.self, ReadingNote.self])
         let config = ModelConfiguration(schema: schema, url: root.appendingPathComponent("library.store"),

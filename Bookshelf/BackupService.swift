@@ -109,7 +109,8 @@ enum BackupService {
             for entry in archive {
                 let destination = stage.appendingPathComponent(entry.path)
                 try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-                _ = try archive.extract(entry, to: destination)
+                let checksum = try archive.extract(entry, to: destination)
+                guard checksum == entry.checksum else { throw AppError.message("备份校验失败，文件可能已损坏。") }
             }
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .millisecondsSince1970
@@ -128,7 +129,8 @@ enum BackupService {
 
     @MainActor static func merge(_ prepared: PreparedBackup, container: ModelContainer,
                                  media: MediaStore) throws {
-        let context = ModelContext(container)
+        // All edits are explicit saves. Reusing the main context also refreshes visible @Query models.
+        let context = container.mainContext
         context.autosaveEnabled = false
         let existingWorks = try context.fetch(FetchDescriptor<WorkItem>())
         let existingNotes = try context.fetch(FetchDescriptor<ReadingNote>())

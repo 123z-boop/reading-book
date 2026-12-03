@@ -58,7 +58,14 @@ struct WorkEditor: View {
                         .accessibilityIdentifier("cover.link")
                     Button { downloadCover() } label: { Label("下载这张封面", systemImage: "arrow.down.circle") }
                         .disabled(link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    if cover != nil { Button("移除封面", role: .destructive) { cover = nil } }
+                    if cover != nil {
+                        Button("移除封面", role: .destructive) {
+                            if let cover, imported.contains(cover) {
+                                MediaStore.shared.remove([cover]); imported.removeAll { $0 == cover }
+                            }
+                            cover = nil
+                        }
+                    }
                 } header: { Text("封面") } footer: {
                     Text("图片会独立保存在书架中。没有封面也可以保存，书架会展示作品名称。网页地址需为图片本身的链接。")
                 }
@@ -96,6 +103,8 @@ struct WorkEditor: View {
     }
     private func importCover(_ data: Data) async throws {
         let name = try await Task.detached { try MediaStore.shared.importImage(data) }.value
+        MediaStore.shared.remove(imported)
+        imported = []
         imported.append(name); cover = name
     }
     private func downloadCover() {

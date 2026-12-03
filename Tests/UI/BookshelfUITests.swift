@@ -56,7 +56,11 @@ final class BookshelfUITests: XCTestCase {
         XCTAssertTrue(app.textViews["note.text"].waitForExistence(timeout: 5)); screenshot("03-记录编辑")
     }
     func testLargeShelfAndLongTitles() {
-        let app = app(demo: true)
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--reset", "--screenshots", "--large-shelf"]
+        app.launch()
+        XCTAssertTrue(app.buttons["work.山间来信"].waitForExistence(timeout: 15))
+        app.swipeUp(); app.swipeUp(); app.swipeDown(); app.swipeDown()
         app.buttons["work.add"].tap()
         let title = app.textFields["work.title"]; title.tap()
         title.typeText("A Very Long Book Title That Should Wrap Across Multiple Lines")
@@ -64,5 +68,27 @@ final class BookshelfUITests: XCTestCase {
         let item = app.buttons["work.A Very Long Book Title That Should Wrap Across Multiple Lines"]
         XCTAssertTrue(item.waitForExistence(timeout: 5)); item.tap()
         XCTAssertTrue(app.buttons["note.add"].waitForExistence(timeout: 5))
+    }
+    func testImageViewerAndConfirmedDeletion() {
+        let app = app(demo: true)
+        XCTAssertTrue(app.buttons["work.山间来信"].waitForExistence(timeout: 10))
+        app.buttons["work.山间来信"].tap()
+        let photo = app.buttons["查看第 1 张图片"]
+        XCTAssertTrue(photo.waitForExistence(timeout: 5)); photo.tap()
+        XCTAssertTrue(app.buttons["关闭图片"].waitForExistence(timeout: 5)); app.buttons["关闭图片"].tap()
+        app.buttons["记录操作"].tap(); app.buttons["删除记录"].tap()
+        XCTAssertTrue(app.alerts["删除这条记录？"].waitForExistence(timeout: 3))
+        app.alerts.buttons["取消"].tap()
+        XCTAssertTrue(app.buttons["查看第 1 张图片"].exists)
+        app.buttons["记录操作"].tap(); app.buttons["删除记录"].tap()
+        app.alerts.buttons["删除记录"].tap()
+        XCTAssertTrue(app.staticTexts["记住此刻的触动"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let work = app.buttons["work.山间来信"]
+        XCTAssertTrue(work.waitForExistence(timeout: 5)); work.press(forDuration: 1.2)
+        app.buttons["删除作品"].tap()
+        XCTAssertTrue(app.alerts["删除作品？"].waitForExistence(timeout: 3))
+        app.alerts.buttons["删除作品与记录"].tap()
+        XCTAssertFalse(app.buttons["work.山间来信"].exists)
     }
 }

@@ -36,7 +36,12 @@ struct NoteEditor: View {
                                     .disabled(index == 0).accessibilityLabel("上移图片 \(index + 1)")
                                 Button { images.swapAt(index, index + 1) } label: { Image(systemName: "arrow.down") }
                                     .disabled(index == images.count - 1).accessibilityLabel("下移图片 \(index + 1)")
-                                Button(role: .destructive) { images.remove(at: index) } label: { Image(systemName: "trash") }
+                                Button(role: .destructive) {
+                                    let removed = images.remove(at: index)
+                                    if imported.contains(removed) {
+                                        MediaStore.shared.remove([removed]); imported.removeAll { $0 == removed }
+                                    }
+                                } label: { Image(systemName: "trash") }
                                     .accessibilityLabel("移除图片 \(index + 1)")
                             }.buttonStyle(.borderless)
                         }.padding(12).background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 14))

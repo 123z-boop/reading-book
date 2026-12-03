@@ -95,13 +95,13 @@ struct ZoomableImage: UIViewRepresentable {
     let name: String
     func makeCoordinator() -> Coordinator { Coordinator() }
     func makeUIView(context: Context) -> UIScrollView {
-        let scroll = UIScrollView()
+        let scroll = ImageScrollView()
         scroll.minimumZoomScale = 1; scroll.maximumZoomScale = 5
         scroll.delegate = context.coordinator
         scroll.showsHorizontalScrollIndicator = false; scroll.showsVerticalScrollIndicator = false
-        let view = UIImageView(); view.contentMode = .scaleAspectFit
+        let view = scroll.picture; view.contentMode = .scaleAspectFit
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        scroll.addSubview(view); context.coordinator.imageView = view
+        context.coordinator.imageView = view
         let imageName = name
         context.coordinator.task = Task { @MainActor [weak view] in
             let data = await Task.detached { try? MediaStore.shared.data(for: imageName, thumbnail: false) }.value
@@ -122,6 +122,15 @@ struct ZoomableImage: UIViewRepresentable {
             guard let view = imageView else { return }
             view.center = CGPoint(x: max(scrollView.bounds.width, scrollView.contentSize.width) / 2,
                                   y: max(scrollView.bounds.height, scrollView.contentSize.height) / 2)
+        }
+    }
+    final class ImageScrollView: UIScrollView {
+        let picture = UIImageView()
+        override init(frame: CGRect) { super.init(frame: frame); addSubview(picture) }
+        required init?(coder: NSCoder) { fatalError("Not used by the programmatic image viewer") }
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            if zoomScale == 1 { picture.frame = bounds; contentSize = bounds.size }
         }
     }
 }

@@ -24,12 +24,17 @@ jobs:
           brew install xcodegen
           xcodegen generate
           xcodebuild -resolvePackageDependencies -project Bookshelf.xcodeproj -scheme Bookshelf
+      - name: Compile app and tests
+        run: |
+          xcodebuild build-for-testing -project Bookshelf.xcodeproj -scheme Bookshelf \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/simulator \
+            CODE_SIGNING_ALLOWED=NO > build/compile.log 2>&1 || { tail -160 build/compile.log; exit 1; }
       - name: Prepare iPhone 15 Pro Max simulator
         run: bash scripts/simulator.sh
-      - name: Build and test
+      - name: Run unit and interface tests
         run: |
           set -o pipefail
-          xcodebuild test -project Bookshelf.xcodeproj -scheme Bookshelf \
+          xcodebuild test-without-building -project Bookshelf.xcodeproj -scheme Bookshelf \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
             -derivedDataPath build/simulator -resultBundlePath build/TestResults.xcresult \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
