@@ -20,6 +20,7 @@ jobs:
           xcodebuild -version
       - name: Generate assets and project
         run: |
+          mkdir -p build dist
           node scripts/build-assets.mjs
           brew install xcodegen
           xcodegen generate
