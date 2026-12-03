@@ -104,13 +104,24 @@ final class BookshelfUITests: XCTestCase {
                           "A saved note must appear in the same book without navigating away.")
             XCTAssertEqual(app.staticTexts["notes.count"].label, "\(index + 1) 条灵感")
         }
-        app.buttons.matching(NSPredicate(format: "label == %@", "记录操作")).element(boundBy: 0).tap()
+        let savedNote = app.staticTexts["Immediate thought 2"]
+        let textIdentifier = savedNote.identifier
+        XCTAssertTrue(textIdentifier.hasPrefix("note.text."))
+        let noteID = String(textIdentifier.dropFirst("note.text.".count))
+        app.buttons["note.actions." + noteID].tap()
         app.buttons["编辑记录"].tap()
         let editor = app.textViews["note.text"]
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, "Immediate thought 2")
         editor.tap(); editor.typeText(" updated")
+        guard let editedText = editor.value as? String else { return XCTFail("Missing editable text") }
+        XCTAssertTrue(editedText.contains("updated"))
         app.buttons["editor.save"].tap()
-        XCTAssertTrue(app.staticTexts["Immediate thought 2 updated"].waitForExistence(timeout: 3))
+        let updatedNote = app.staticTexts[textIdentifier]
+        XCTAssertTrue(updatedNote.waitForExistence(timeout: 3))
+        let updated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", editedText), object: updatedNote)
+        XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 3), .completed,
+                       "The same record must immediately display exactly the text saved in the editor. Actual: \(updatedNote.label)")
     }
     private func waitForZoom(_ image: XCUIElement, enlarged: Bool) {
         let predicate = NSPredicate { element, _ in

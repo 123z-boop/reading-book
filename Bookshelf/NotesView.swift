@@ -57,6 +57,7 @@ struct NotesView: View {
                             }
                             if !note.text.isEmpty {
                                 Text(note.text).font(.body).lineSpacing(6).textSelection(.enabled)
+                                    .accessibilityIdentifier("note.text.\(note.id)")
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             HStack {
@@ -70,6 +71,7 @@ struct NotesView: View {
                                     }
                                 } label: { Image(systemName: "ellipsis").padding(8).contentShape(Rectangle()) }
                                     .accessibilityLabel("记录操作")
+                                    .accessibilityIdentifier("note.actions.\(note.id)")
                             }
                         }.padding(18).background(.white.opacity(0.82), in: RoundedRectangle(cornerRadius: 16))
                     }

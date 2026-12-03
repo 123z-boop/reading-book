@@ -34,6 +34,7 @@ jobs:
       - name: Prepare iPhone 15 Pro Max simulator
         run: bash scripts/simulator.sh
       - name: Run unit and interface tests
+        id: tests
         run: |
           set -o pipefail
           xcodebuild test-without-building -project Bookshelf.xcodeproj -scheme Bookshelf \
@@ -42,6 +43,7 @@ jobs:
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
             > build/test.log 2>&1 || { tail -160 build/test.log; exit 1; }
       - name: Capture screenshots
+        if: ${{ always() && steps.tests.outcome != 'skipped' && steps.tests.outcome != '' }}
         run: bash scripts/capture-screenshots.sh
       - name: Build unsigned device IPA
         run: bash scripts/build-ipa.sh
